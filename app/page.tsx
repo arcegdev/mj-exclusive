@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import supabase from "./config/supabase";
 import { signInAdmin } from "./utils/auth";
-// const INITIAL_PERFUMES = [];
+const INITIAL_PERFUMES: any[] = [];
 
 const FAMILIES = [
   { id: "all", name: "Todos" },
@@ -36,8 +36,8 @@ const FAMILIES = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("store"); // 'store' o 'admin'
-  const [perfumes, setPerfumes] = useState([]);
-  const [cart, setCart] = useState([]);
+  const [perfumes, setPerfumes] = useState<any[]>([]);
+  const [cart, setCart] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFamily, setSelectedFamily] = useState("all");
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -57,7 +57,7 @@ export default function App() {
     price: "",
     badge: "Novedad",
   });
-  const [imageFile, setImageFile] = useState(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
   const [session, setSession] = useState(false);
@@ -100,7 +100,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    setIsSupabaseConnected(!!supabase);
+    // setIsSupabaseConnected(!!supabase);
     fetchPerfumesFromSupabase();
   }, []);
 
@@ -124,8 +124,8 @@ export default function App() {
     }
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (file) {
       setImageFile(file);
       const localUrl = URL.createObjectURL(file);
@@ -134,7 +134,7 @@ export default function App() {
   };
 
     // Eliminar un perfume de la base de datos o almacenamiento local
-  const handleDeletePerfume = async (id) => {
+  const handleDeletePerfume = async (id: string | number) => {
     console.log("Intentando eliminar perfume con ID:", id);
     if (!id) return;
     try {
@@ -148,8 +148,8 @@ export default function App() {
         await fetchPerfumesFromSupabase();
       } else {
         // Lógica de respaldo local si no hay sesión Cloud activa
-        const localCustoms = JSON.parse(localStorage.getItem('mj_perfumes_custom') || '[]');
-        const updatedLocal = localCustoms.filter(item => item.id !== id);
+        const localCustoms: any[] = JSON.parse(localStorage.getItem('mj_perfumes_custom') || '[]');
+        const updatedLocal = localCustoms.filter((item: any) => item.id !== id);
         localStorage.setItem('mj_perfumes_custom', JSON.stringify(updatedLocal));
         setPerfumes([...INITIAL_PERFUMES, ...updatedLocal]);
         showToast("Eliminado del almacenamiento local");
@@ -234,7 +234,7 @@ export default function App() {
 
       // Recargar lista de perfumes
       if (supabase) {
-        await fetchPerfumesFromSupabase(supabase);
+        await fetchPerfumesFromSupabase();
       } else {
         setPerfumes([
           ...JSON.parse(localStorage.getItem("mj_perfumes_custom") || "[]"),
@@ -650,7 +650,7 @@ export default function App() {
                           alt={p.name}
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           onError={(e) => {
-                            e.target.src =
+                            e.currentTarget.src =
                               "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=500&q=80";
                           }}
                         />
@@ -735,17 +735,17 @@ export default function App() {
           {/* Header del Admin */}
           <div className="mb-8 border-b border-[#d4af37]/20 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <span className="text-[#d4af37] text-[10px] tracking-[0.2em] uppercase font-bold flex items-center gap-2 mb-1">
+              {/* <span className="text-[#d4af37] text-[10px] tracking-[0.2em] uppercase font-bold flex items-center gap-2 mb-1">
                 <Database size={12} /> PANEL DE GESTIÓN CLOUD
-              </span>
+              </span> */}
               <h2 className="font-serif text-2xl sm:text-4xl font-bold text-stone-100 tracking-wide">
                 Crear Nuevo Perfume
               </h2>
-              <p className="text-stone-400 text-xs mt-1">
+              {/* <p className="text-stone-400 text-xs mt-1">
                 Sube fragancias directamente a tu bucket{" "}
                 <span className="text-[#d4af37] font-semibold">image</span> y
                 registra metadatos en Supabase de forma directa.
-              </p>
+              </p> */}
             </div>
 
             {/* <form onSubmit={handleSaveKeys} className="bg-[#30030d]/60 border border-[#d4af37]/20 p-3 rounded-xl flex items-center gap-2 max-w-md w-full">
@@ -770,7 +770,7 @@ export default function App() {
             {/* Formulario de Entrada */}
             <div className="lg:col-span-7 bg-[#30030d]/30 border border-[#d4af37]/10 p-6 sm:p-8 rounded-3xl space-y-6 shadow-xl relative overflow-hidden">
               {/* Indicador de conexión */}
-              <div className="flex items-center justify-between border-b border-[#d4af37]/10 pb-4">
+              {/* <div className="flex items-center justify-between border-b border-[#d4af37]/10 pb-4">
                 <span className="text-xs text-stone-300 font-medium">
                   Estado de Conexión:
                 </span>
@@ -788,7 +788,7 @@ export default function App() {
                     ? "Conectado a Supabase"
                     : "Modo Simulador Local"}
                 </span>
-              </div>
+              </div> */}
 
               <form onSubmit={handleCreatePerfume} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -948,7 +948,7 @@ export default function App() {
               </form>
 
               {/* Tips e información de S3 */}
-              <div className="pt-4 border-t border-[#d4af37]/10 text-[9px] text-stone-400 flex items-start gap-2">
+              {/* <div className="pt-4 border-t border-[#d4af37]/10 text-[9px] text-stone-400 flex items-start gap-2">
                 <Info
                   size={14}
                   className="text-[#d4af37] flex-shrink-0 mt-0.5"
@@ -968,7 +968,7 @@ export default function App() {
                     agregados.
                   </p>
                 </div>
-              </div>
+              </div> */}
             </div>
 
             {}
@@ -1268,12 +1268,12 @@ export default function App() {
               </div>
             )}
 
-            <div className="mt-5 pt-4 border-t border-[#d4af37]/5 text-center text-[9px] text-stone-400">
+            {/* <div className="mt-5 pt-4 border-t border-[#d4af37]/5 text-center text-[9px] text-stone-400">
               ¿No tenés cuenta?{" "}
               <a href="#" className="text-[#d4af37] hover:underline">
                 Registrate acá
               </a>
-            </div>
+            </div> */}
           </div>
         </div>
       )}
@@ -1335,8 +1335,7 @@ export default function App() {
 
           <p className="text-[9px] text-stone-600 border-t border-[#d4af37]/5 pt-6">
             &copy; {new Date().getFullYear()} MJ EXCLUSIVE. Todos los derechos
-            reservados. Rediseñado con Next.js, Tailwind CSS y Supabase REST
-            API.
+            reservados.
           </p>
         </div>
       </footer>
