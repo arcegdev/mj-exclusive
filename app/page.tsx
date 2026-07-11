@@ -135,10 +135,10 @@ export default function App() {
 
     // Eliminar un perfume de la base de datos o almacenamiento local
   const handleDeletePerfume = async (id) => {
+    console.log("Intentando eliminar perfume con ID:", id);
     if (!id) return;
-    
     try {
-      if (supabase && session) {
+      if (session) {
         showToast("Eliminando perfume en Supabase...");
         const { error } = await supabase.from('perfumes').delete().eq('id', id);
         if (error) {
@@ -689,7 +689,6 @@ export default function App() {
                           {session && (
                             <button 
                               onClick={(e) => {
-                                e.stopPropagation();
                                 handleDeletePerfume(p.id);
                               }}
                               className="w-full bg-red-950/80 hover:bg-red-900 border border-red-500/30 text-red-400 hover:text-red-300 font-bold py-2.5 rounded-xl text-[9px] sm:text-[10px] uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all duration-300"
