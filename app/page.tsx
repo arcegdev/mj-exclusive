@@ -43,7 +43,7 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
-  const [toasts, setToasts] = useState([]);
+  const [toasts, setToasts] = useState<{ id: number; message: string }[]>([]);
   const [isScrolled, setIsScrolled] = useState(false);
   // const [isAdmin, setIsAdmin] = useState(false);
   // const [supabaseAnonKey, setSupabaseAnonKey] = useState('');
@@ -156,11 +156,11 @@ export default function App() {
       }
     } catch (err) {
       console.error(err);
-      showToast(`Error al eliminar: ${err.message}`);
+      showToast(`Error al eliminar: ${err}`);
     }
   };
 
-  const handleCreatePerfume = async (e) => {
+  const handleCreatePerfume = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!newPerfume.name || !newPerfume.brand || !newPerfume.price) {
       showToast("Completa los datos obligatorios.");
@@ -201,7 +201,10 @@ export default function App() {
         name: newPerfume.name,
         brand: newPerfume.brand,
         family: newPerfume.family,
-        ml: parseInt(newPerfume.ml),
+        ml:
+          typeof newPerfume.ml === "string"
+            ? parseInt(newPerfume.ml, 10)
+            : newPerfume.ml,
         price: parseFloat(newPerfume.price),
         img: finalImageUrl,
         badge: newPerfume.badge,
@@ -255,18 +258,18 @@ export default function App() {
       setActiveTab("store");
     } catch (error) {
       console.error(error);
-      showToast(`Error: ${error.message}`);
+      showToast(`Error: ${error}`);
     } finally {
       setIsUploading(false);
     }
   };
 
-  const saveCart = (newCart) => {
+  const saveCart = (newCart: any[]) => {
     setCart(newCart);
     localStorage.setItem("mj_cart_data_2026", JSON.stringify(newCart));
   };
 
-  const addToCart = (product) => {
+  const addToCart = (product: any) => {
     const existing = cart.find((item) => item.id === product.id);
     let updated;
     if (existing) {
@@ -282,7 +285,7 @@ export default function App() {
     showToast(`Agregado: ${product.name}`);
   };
 
-  const updateQuantity = (id, change) => {
+  const updateQuantity = (id: string | number, change: number) => {
     const updated = cart
       .map((item) => {
         if (item.id === id) {
@@ -295,7 +298,7 @@ export default function App() {
     saveCart(updated);
   };
 
-  const showToast = (message) => {
+  const showToast = (message: string) => {
     const id = Date.now();
     setToasts((prev) => [...prev, { id, message }]);
     setTimeout(() => {
