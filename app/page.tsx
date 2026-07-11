@@ -867,7 +867,10 @@ export default function App() {
                       type="number"
                       value={newPerfume.ml}
                       onChange={(e) =>
-                        setNewPerfume({ ...newPerfume, ml: e.target.value })
+                        setNewPerfume({
+                          ...newPerfume,
+                          ml: Number(e.target.value),
+                        })
                       }
                       className="w-full bg-[#1a0207]/80 border border-[#d4af37]/10 rounded-xl py-2.5 px-4 text-xs text-stone-100 focus:outline-none focus:border-[#d4af37] transition-colors"
                     />
@@ -1039,7 +1042,7 @@ export default function App() {
                             style: "currency",
                             currency: "ARS",
                             minimumFractionDigits: 0,
-                          }).format(newPerfume.price || 0)}
+                          }).format(Number(newPerfume.price) || 0)}
                         </span>
                       </div>
                       <button
@@ -1094,7 +1097,8 @@ export default function App() {
                     alt={item.name}
                     className="w-12 h-12 object-cover bg-[#1a0207] rounded-lg border border-[#d4af37]/5"
                     onError={(e) => {
-                      e.target.src =
+                      const img = e.currentTarget as HTMLImageElement;
+                      img.src =
                         "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=500&q=80";
                     }}
                   />
